@@ -46,8 +46,8 @@ const FEATURED = [
     bg: 'rgba(56,189,248,0.1)',
     border: 'rgba(56,189,248,0.28)',
     label: 'Generative AI',
-    title: 'Nyano — Chat Agent',
-    desc: 'Empathetic multi-turn conversational agent with real-time token streaming via Gemini API over WebSockets.',
+    title: 'Nyano Kokh',
+    desc: 'Nyano Kokh is a smart blanket monitoring system that tracks temperature in real time to ensure warmth, comfort, and safety.',
     github: 'https://github.com/Smritibasnet09',
   },
 ];
