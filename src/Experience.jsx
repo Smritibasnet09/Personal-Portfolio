@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Landmark,
@@ -8,7 +8,13 @@ import {
   Medal,
   Users,
   ArrowRight,
+  X,
+  Award,
+  ExternalLink,
 } from 'lucide-react';
+
+import dataEntryCert from './assets/data entry.png';
+import executiveAiCert from './assets/executive ai.png';
 
 /* ============================================================
    DATA
@@ -34,6 +40,8 @@ const EXPERIENCES = [
     location: 'Kathmandu',
     desc: 'Led technical workshops, mentored students and built a tech community.',
     tags: ['PyTorch', 'Mentorship', 'Community'],
+    cert: executiveAiCert,
+    certLabel: 'Certificate of Appreciation',
   },
   {
     id: 'dataksha',
@@ -44,6 +52,8 @@ const EXPERIENCES = [
     location: 'Kathmandu',
     desc: 'Maintained high-quality datasets and streamlined data processes.',
     tags: ['Data Analytics', 'Quality Control', 'Spreadsheets'],
+    cert: dataEntryCert,
+    certLabel: 'Certificate of Appreciation',
   },
 ];
 
@@ -54,7 +64,7 @@ const ACHIEVEMENTS = [
 ];
 
 /* ============================================================
-   STYLES (inside this file so the page is self-contained)
+   STYLES
    ============================================================ */
 const STYLES = `
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -68,8 +78,6 @@ const STYLES = `
   --wk-line: rgba(255, 255, 255, 0.09);
   --wk-surface: rgba(255, 255, 255, 0.035);
   position: relative;
-  /* left-aligned, clear of the social sidebar.
-     Change 6.5rem (left gap) to move it left/right. */
   width: min(1100px, calc(100% - 6.5rem - 2rem));
   margin: 0 auto 0 6.5rem;
   padding: 5.5rem 0 6rem;
@@ -82,7 +90,7 @@ const STYLES = `
 .wk *, .wk *::before, .wk *::after { box-sizing: border-box; }
 .wk h1, .wk h2, .wk h3, .wk p { font-family: inherit; }
 
-/* Soft glow, shifted to the right */
+/* Soft glow */
 .wk-glow {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse 45% 22% at 50% 12%, rgba(124, 58, 237, 0.15), transparent);
@@ -91,7 +99,7 @@ const STYLES = `
 /* ---------- Layout ---------- */
 .wk-row + .wk-row { margin-top: 7rem; }
 
-/* ---------- Section header (centered) ---------- */
+/* ---------- Section header ---------- */
 .wk-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 3.4rem; }
 .wk-kicker {
   display: flex; align-items: center; justify-content: center; gap: 1.1rem;
@@ -125,7 +133,7 @@ const STYLES = `
 .wk-all svg { transition: transform 0.2s ease; }
 .wk-all:hover svg { transform: translateX(3px); }
 
-/* ---------- Fade-in on scroll ---------- */
+/* ---------- Fade-in ---------- */
 .wk-reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; }
 .wk-reveal.is-in { opacity: 1; transform: none; }
 
@@ -173,7 +181,7 @@ const STYLES = `
   transition: background 0.2s ease;
 }
 .wk-item:hover .wk-icon { background: rgba(139, 92, 246, 0.26); }
-.wk-body { min-width: 0; }
+.wk-body { min-width: 0; flex: 1; }
 .wk-role { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.3; color: var(--wk-ink); }
 .wk-badge {
   display: inline-block; margin-left: 0.6rem; padding: 0.15rem 0.6rem; vertical-align: middle;
@@ -183,13 +191,70 @@ const STYLES = `
 .wk-org { margin: 0.25rem 0 0.5rem; font-size: 0.84rem; font-weight: 500; color: var(--wk-text); }
 .wk-org span { color: var(--wk-muted); }
 .wk-desc { margin: 0 0 0.85rem; font-size: 0.86rem; line-height: 1.6; color: var(--wk-muted); }
-.wk-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+/* Tags + cert pill sit in a row */
+.wk-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .wk-tag {
   padding: 0.25rem 0.7rem; font-size: 0.72rem; font-weight: 600; color: var(--wk-text);
   background: rgba(255, 255, 255, 0.05); border: 1px solid var(--wk-line); border-radius: 999px;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 .wk-item:hover .wk-tag { border-color: rgba(167, 139, 250, 0.4); color: var(--wk-ink); }
+
+/* ---------- Inline certificate pill ---------- */
+.wk-cert-pill {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.25rem 0.7rem; border-radius: 999px; cursor: pointer;
+  font-size: 0.72rem; font-weight: 600; border: none;
+  color: #fcd34d; background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  transition: all 0.22s ease;
+}
+.wk-cert-pill:hover {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px -4px rgba(251, 191, 36, 0.3);
+}
+.wk-cert-pill svg { flex-shrink: 0; }
+
+/* ---------- Lightbox ---------- */
+.wk-lightbox {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(4, 3, 10, 0.92); backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: wk-lb-in 0.25s ease;
+}
+@keyframes wk-lb-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.wk-lb-inner {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  animation: wk-lb-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes wk-lb-pop {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+.wk-lb-close {
+  position: absolute; top: -48px; right: 0; z-index: 2;
+  display: grid; place-items: center; width: 36px; height: 36px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 50%; color: #fff; cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.wk-lb-close:hover { background: rgba(255,255,255,0.18); transform: scale(1.08); }
+.wk-lb-img {
+  max-width: min(90vw, 820px); max-height: 80vh; border-radius: 12px;
+  box-shadow: 0 20px 70px rgba(0,0,0,0.6), 0 0 40px rgba(139, 92, 246, 0.15);
+}
+.wk-lb-caption {
+  font-size: 0.82rem; font-weight: 500; color: var(--wk-muted, #a09db8);
+  letter-spacing: 0.02em;
+}
 
 /* ---------- Achievements ---------- */
 .wk-ach { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; max-width: 1000px; margin: 0 auto; }
@@ -230,7 +295,7 @@ const STYLES = `
 
 @media (prefers-reduced-motion: reduce) {
   .wk-reveal { opacity: 1; transform: none; transition: none; }
-  .wk-card, .wk-ach-card, .wk-all, .wk-dot, .wk-icon, .wk-all svg, .wk-ach-ring, .wk-tag { transition: none; }
+  .wk-card, .wk-ach-card, .wk-all, .wk-dot, .wk-icon, .wk-all svg, .wk-ach-ring, .wk-tag, .wk-cert-pill { transition: none; }
   .wk-dot.is-live { animation: none; }
 }
 
@@ -294,18 +359,44 @@ function useReveal() {
    ============================================================ */
 export default function Experience() {
   const rootRef = useReveal();
+  const [lightbox, setLightbox] = useState(null);
+
+  /* close lightbox on Escape */
+  useEffect(() => {
+    if (!lightbox) return undefined;
+    const handler = (e) => { if (e.key === 'Escape') setLightbox(null); };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [lightbox]);
 
   return (
     <section ref={rootRef} className="wk" aria-label="Experience and achievements">
       <style>{STYLES}</style>
       <span className="wk-glow" aria-hidden="true" />
 
+      {/* ---------- Lightbox ---------- */}
+      {lightbox && (
+        <div className="wk-lightbox" onClick={() => setLightbox(null)}>
+          <div className="wk-lb-inner" onClick={(e) => e.stopPropagation()}>
+            <button className="wk-lb-close" onClick={() => setLightbox(null)} aria-label="Close">
+              <X size={16} />
+            </button>
+            <img
+              src={lightbox.src}
+              alt={lightbox.alt}
+              className="wk-lb-img"
+            />
+            {lightbox.alt && <span className="wk-lb-caption">{lightbox.alt}</span>}
+          </div>
+        </div>
+      )}
+
       {/* ---------- Experience ---------- */}
       <div className="wk-row">
         <header className="wk-head wk-reveal">
           <div className="wk-kicker">Professional Experience</div>
           <h1 className="wk-heading">
-            Where I’ve <em>Worked.</em>
+            Where I've <em>Worked.</em>
           </h1>
           <p className="wk-lead">
             A journey of growth through diverse roles in tech, data and innovation.
@@ -341,12 +432,23 @@ export default function Experience() {
                       {item.org} <span>• {item.location}</span>
                     </p>
                     <p className="wk-desc">{item.desc}</p>
-                    <div className="wk-tags">
+                    <div className="wk-meta-row">
                       {item.tags.map((t) => (
                         <span key={t} className="wk-tag">
                           {t}
                         </span>
                       ))}
+                      {item.cert && (
+                        <button
+                          className="wk-cert-pill"
+                          onClick={() => setLightbox({ src: item.cert, alt: item.certLabel || 'Certificate' })}
+                          title="View Certificate"
+                        >
+                          <Award size={12} />
+                          Certificate
+                          <ExternalLink size={10} />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -361,7 +463,7 @@ export default function Experience() {
         <header className="wk-head wk-reveal">
           <div className="wk-kicker">Achievements &amp; Recognition</div>
           <h2 className="wk-heading">
-            Milestones I’m <em>Proud</em> Of.
+            Milestones I'm <em>Proud</em> Of.
           </h2>
           <p className="wk-lead">Recognition that reflects my passion and hard work.</p>
         </header>
