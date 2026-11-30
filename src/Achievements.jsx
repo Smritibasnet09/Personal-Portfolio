@@ -8,6 +8,7 @@ import MbmcImg from './assets/MBMC.png';
 import IctImg from './assets/ICT Startup.png';
 import CompanyVisitImg from './assets/company visit.png';
 import MidValleyImg from './assets/mid valley.jpeg';
+import SunwayImg from './assets/sunway.jpg';
 
 /* ------------------------------------------------------------------ */
 /*  Styles (everything lives in this one file)                        */
@@ -518,7 +519,7 @@ const ACHIEVEMENTS = [
     id: 2,
     tag: 'Leadership',
     year: null,
-    title: 'Sachet Nari — 1st Cohort Winner',
+    title: 'Sachet Nari ',
     text: 'Certificate of Appreciation for digital literacy work with women.',
     more: 'Recognised in the first cohort for helping women learn everyday digital skills and use the internet with more confidence and safety.',
     photoNote: 'Receiving the certificate',
@@ -533,6 +534,16 @@ const ACHIEVEMENTS = [
     more: 'Went from idea to a working prototype in two days, working closely with the team under time pressure.',
     photoNote: 'Team during the hackathon',
     image: MbmcImg,
+  },
+  {
+    id: 8,
+    tag: 'Leadership',
+    year: '2025',
+    title: 'Sunway Intra-College Hackathon — Organizer',
+    text: 'Organized the intra-college hackathon as an AI Executive Member at SSRC AI Club.',
+    more: 'Led the planning and coordination of the hackathon, managing participants, mentors and logistics as an AI Executive Member.',
+    photoNote: 'Sunway Intra-College Hackathon',
+    image: SunwayImg,
   },
   {
     id: 4,
