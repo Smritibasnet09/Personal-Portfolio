@@ -14,13 +14,13 @@ export default function Hero() {
         {/* Left Column: Greeting & Name */}
         <div className="hero-left-column">
           <div className="hero-greeting-wrap">
-            <span className="hero-salutation">Hello! I am</span>
+            <span className="hero-salutation">HEY THERE, I&apos;M</span>
             <h1 className="hero-display-name">
-              SMRITI BASNET
+              SMRITI <span className="hero-name-gradient">BASNET</span>
             </h1>
             <div className="hero-tag-pill">
               <span className="status-ping-dot" />
-              <span>Sunway College</span>
+              <span>Sunway College • Kathmandu</span>
             </div>
           </div>
 

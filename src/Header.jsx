@@ -46,7 +46,7 @@ export default function Header() {
       <div className="minimal-nav-container">
         {/* Brand */}
         <Link to="/" className="minimal-brand" aria-label="Home">
-          <span className="brand-name">Smriti Basnet</span>
+          <span className="brand-name">smriti<span className="brand-tld">.ai</span></span>
           <span className="brand-dot" />
         </Link>
 

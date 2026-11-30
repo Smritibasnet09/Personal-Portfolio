@@ -88,13 +88,13 @@ export default function HoloPortraitCard() {
         {/* Holographic Lower Tag */}
         <div className="holo-caption-glass">
           <div className="holo-caption-header">
-            <span className="holo-name">Smriti Basnet</span>
+            <span className="holo-name">BSc (Hons) CS &amp; AI</span>
             <span className="holo-status-pill">
               <span className="status-dot-active" />
               <span>Available</span>
             </span>
           </div>
-          <span className="holo-role-subtext">Computer Science with AI • Sunway / BCU</span>
+          <span className="holo-role-subtext">Sunway College • Birmingham City Univ.</span>
         </div>
       </div>
     </div>
